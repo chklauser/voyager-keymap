@@ -226,8 +226,21 @@ bool rgb_matrix_indicators_user(void) {
 
 
 
+// The bottom left key is a plain, holdable space. sm_td identifies keys by
+// keycode, so KC_SPACE there would match the thumb key's SMTD_LT(KC_SPACE, 2).
+// Presenting the key to sm_td as a keycode that on_smtd_action() doesn't handle
+// makes sm_td replay the keymap's own keycode on press and release instead.
+// It must still go through sm_td to stay in order with undecided tap-hold keys.
+static bool process_smtd_by_position(uint16_t keycode, keyrecord_t *record) {
+  const keypos_t bottom_left = MAKE_KEYPOS(3, 1);
+  if (KEYEQ(record->event.key, bottom_left)) {
+    return smtd_process_desired(keycode, record, KC_TRANSPARENT);
+  }
+  return process_smtd(keycode, record);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-  if (!process_smtd(keycode, record)) {
+  if (!process_smtd_by_position(keycode, record)) {
     return false;
   }
 
